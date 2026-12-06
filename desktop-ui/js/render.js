@@ -1019,11 +1019,18 @@ function openYearlyStats(type) {
   }
 
   document.getElementById('yearlyStatsTitle').textContent = t(titleKey);
-  document.getElementById('yearlyStatsList').innerHTML = html;
-  document.getElementById('yearlyStatsModal').classList.add('active');
   const yearlyList = document.getElementById('yearlyStatsList');
   const yearlyWrap = document.getElementById('yearlyStatsWrap');
-  if (yearlyList && yearlyWrap) attachMacScrollbar(yearlyList, { parent: yearlyWrap, id: 'yearlyStatsScrollTrack' });
+  yearlyList.innerHTML = html;
+  yearlyList.scrollTop = 0;
+  document.getElementById('yearlyStatsModal').classList.add('active');
+  if (yearlyList && yearlyWrap) {
+    if (!yearlyList.__macScrollbar) {
+      attachMacScrollbar(yearlyList, { parent: yearlyWrap, id: 'yearlyStatsScrollTrack' });
+    } else {
+      yearlyList.__macScrollbar.update();
+    }
+  }
 }
 
 // 封面缩略图 HTML — 供 renderAlbumCard / renderAotyCard 共用

@@ -1234,12 +1234,19 @@ function bindSearch() {
     searchTimer = setTimeout(() => doSearch(e.target.value), 200);
   });
 
-  // 回车立即搜索
+  // 搜索框按回车：若尚未完成防抖搜索则先同步匹配，随后直接打开当前选中的专辑详情界面
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
+      if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
-      clearTimeout(searchTimer);
-      doSearch(e.target.value);
+      e.stopPropagation();
+      if (e.target.value.trim() !== searchQuery) {
+        clearTimeout(searchTimer);
+        doSearch(e.target.value);
+      }
+      if (!batchMode) {
+        openSelectedSearchResult();
+      }
     }
   });
 
@@ -2609,8 +2616,9 @@ document.addEventListener('keydown', (e) => {
     }
   }
   
-  if (searchQuery && !document.getElementById('editModal').classList.contains('active')) {
-    const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+  const hasActiveOverlay = !!document.querySelector('.modal-overlay.active, .cover-viewer-overlay.active, #dialogContainer .dialog-overlay');
+  if (searchQuery && !batchMode && !hasActiveOverlay) {
+    const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
     const isSearchInput = e.target.id === 'searchInput';
     if (!isInput || isSearchInput) {
       if (e.key === 'ArrowDown') {
@@ -2619,6 +2627,14 @@ document.addEventListener('keydown', (e) => {
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         goToPrevResult();
+      } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.isComposing || e.keyCode === 229) return;
+        const interactive = e.target.closest('button, a, [role="button"], .custom-select-trigger, .custom-select-option, .nav-item, .pill');
+        const isSearchNavOrBlank = !interactive || interactive.id === 'searchNextBtn' || interactive.id === 'searchPrevBtn';
+        if (isSearchNavOrBlank) {
+          e.preventDefault();
+          openSelectedSearchResult();
+        }
       }
     }
   }
@@ -2900,7 +2916,7 @@ init();
         document.getElementById('searchInput').focus();
         break;
       case 'about':
-        showAlert("Xan's Music Ratings\nDesktop Edition\nv1.7.3");
+        showAlert("Xan's Music Ratings\nDesktop Edition\nv1.7.4");
         break;
     }
   });

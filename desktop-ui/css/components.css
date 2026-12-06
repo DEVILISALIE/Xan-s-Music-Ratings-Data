@@ -65,12 +65,21 @@
   transition: transform 80ms var(--ease-out), box-shadow 80ms var(--ease-out);
 }
 
-/* 当悬浮或点击复制按钮时，保持卡片稳定，不触发卡片下压位移 */
+/* 当悬浮或点击卡片内按钮时，保持卡片稳定，不触发卡片下压位移导致按钮脱靶 */
 .album-card:has(.card-copy-btn:hover),
 .album-card:has(.card-copy-btn:active),
 .aoty-card:has(.card-copy-btn:hover),
-.aoty-card:has(.card-copy-btn:active) {
+.aoty-card:has(.card-copy-btn:active),
+.aoty-card:has(.aoty-review-toggle:hover),
+.aoty-card:has(.aoty-review-toggle:active) {
   transform: scale(1.025) !important;
+}
+
+/* 长乐评展开后的 AOTY 卡片高度较大，禁止整卡缩放以免底部“收起”按钮偏移脱靶 */
+.aoty-card:has(.aoty-review.expanded),
+.aoty-card:has(.aoty-review.expanded):hover,
+.aoty-card:has(.aoty-review.expanded):active {
+  transform: none !important;
 }
 
 .album-card:focus-visible {
@@ -381,12 +390,24 @@
   font-size: 13px;
   color: var(--accent);
   cursor: var(--cursor-pointer);
-  margin-top: 6px;
+  margin: 2px 0 0 -8px;
   display: inline-block;
   background: none;
   border: none;
-  padding: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  position: relative;
+  z-index: 5;
   font-family: inherit;
+  transition: background-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+
+.aoty-review-toggle:hover {
+  background: var(--pill-bg);
+}
+
+.aoty-review-toggle:active {
+  opacity: 0.7;
 }
 
 /* ===== Modal ===== */
@@ -1247,14 +1268,34 @@ textarea.form-input::-webkit-scrollbar-corner {
 }
 
 /* ===== Yearly Stats Modal ===== */
+#yearlyStatsModal {
+  padding: 16px;
+  box-sizing: border-box;
+}
+
 .yearly-stats-modal {
   padding: 24px !important;
 }
 
+.yearly-stats-modal .modal-handle,
+.yearly-stats-modal .modal-title,
+.yearly-stats-modal .modal-actions {
+  flex-shrink: 0;
+}
+
+.yearly-stats-modal .modal-actions {
+  margin-top: 0;
+}
+
 .yearly-stats-wrap {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 60vh;
   overflow: hidden;
-  margin: 12px 0 16px 0;
+  margin: 8px 0 16px 0;
 }
 
 .yearly-stats-wrap > .mac-scrollbar-track {
@@ -1267,12 +1308,39 @@ textarea.form-input::-webkit-scrollbar-corner {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 60vh;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 4px 20px 4px 4px;
+  padding: 4px 16px 8px 4px;
   box-sizing: border-box;
   scrollbar-width: none !important;
+}
+
+@media (max-height: 480px) {
+  .yearly-stats-modal {
+    max-height: calc(100vh - 20px);
+    padding: 14px 20px !important;
+  }
+
+  .yearly-stats-modal .modal-handle {
+    display: none;
+  }
+
+  .yearly-stats-modal .modal-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .yearly-stats-wrap {
+    margin: 4px 0 10px 0;
+    max-height: none;
+  }
+
+  .yearly-stats-modal .modal-btn {
+    padding: 8px 12px;
+  }
 }
 
 .yearly-stats-list::-webkit-scrollbar {

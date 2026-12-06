@@ -98,6 +98,19 @@ npm run tauri build              # 构建生产版本（完成后直接覆盖桌
 | `qq_cookie` | 字符串 | 企鹅音乐会话票据凭证 Cookie（包含 `p_skey`、`skey`、`qm_keyst` 等） |
 | `reviewBoxHeights` | JSON 字符串 | 各专辑卡片文字乐评输入框的独立纵向手动拉伸高度映射（`{ [entryId]: px }`） |
 
+## v1.7.4 更新（相对 v1.7.3）
+
+- **系统托盘左键单击直达前台**：
+  - 将系统托盘左键事件从 `DoubleClick` 改为 `Click`（`MouseButtonState::Up`），在隐藏到托盘、最小化或被其他窗口遮挡在后台时，单击右下角托盘图标即可立即恢复窗口并聚焦前台。
+- **年度平均分弹窗任意窗口尺寸适配**：
+  - 将 `.yearly-stats-wrap` 设为弹性布局容器（`flex: 1 1 auto; min-height: 0;`）并承接外层高度限制，`.yearly-stats-list` 改为随父容器同步缩放，彻底修复小窗口下被外层 `overflow: hidden` 裁切、无法翻到底部的 Bug；补充极矮视口自适应规则及桌面端顶部标题栏避让。
+- **AOTY 长乐评「收起」按钮点击防脱靶**：
+  - 将 `.aoty-review-toggle` 纳入卡片按压稳定保护，并为已展开长乐评的卡片禁用悬停/按压缩放（`transform: none !important`），彻底杜绝点击「收起」瞬间卡片回缩导致指针脱靶的问题；扩大按钮可点击热区。
+- **搜索界面回车直达选中卡片详情**：
+  - 在搜索状态下按 `Enter` 不再重置刷新搜索结果；已匹配当前查询时直接打开当前高亮选中的专辑/单曲详情弹窗（兼容焦点在搜索框内或右下角翻页按钮上的场景；若防抖未完成则先同步匹配后直达详情）。
+- **版本号升级**：
+  - 全套版本号升级为 `v1.7.4`。
+
 ## v1.7.3 更新（相对 v1.7.2）
 
 - **文字乐评实时字数与英文单词统计**：
@@ -320,13 +333,20 @@ GitHub 上一次正式 Release 为 `v1.4.0`（commit `ede5a58`，2026-07-14）�
 - 导出使用 Tauri 原生文件对话框（`__TAURI_PLUGIN_DIALOG__` + `__TAURI_PLUGIN_FS__`）
 - 快捷键：Ctrl+S 导出、Ctrl+D 主题、Ctrl+G 风格、Ctrl+O 导入、Ctrl+K 搜索、Ctrl+N 新建、Ctrl+T 置顶、F11 全屏
 - **设置按钮**：工具栏 stats 右侧 ⚙ 按钮，点击弹出 iOS 风格下拉菜单，集成深色模式/毛玻璃风格/帧率显示（桌面专属）/语言/多选模式，复用 `.toggle-switch` 样式，点击选项保持展开，点击外部自动关闭
-- **系统托盘（v1.5.4）**：配置 `show_menu_on_left_click(false)` 确保仅鼠标右键弹出托盘菜单；托盘双击在后台/最小化时唤起并聚焦窗口，前台已显示时点击不触发最小化
+- **系统托盘（v1.7.4）**：配置 `show_menu_on_left_click(false)` 确保仅鼠标右键弹出托盘菜单；托盘左键单击（`MouseButtonState::Up`）在隐藏/最小化/后台时唤起并聚焦窗口
 - 点击 X 隐藏到系统托盘（任务栏按钮一并消失，仅保留托盘图标），通过 `on_window_event` 拦截 `CloseRequested` 并 `api.prevent_close()` + `win.hide()`
 - 单实例模式：`tauri-plugin-single-instance` 确保只有一个窗口运行，第二次启动聚焦已有窗口
 - 桌面版固定使用 `musicData_desktop` 作为 WebView2 本地镜像
 - `build-frontend.js` 构建时将 `desktop-ui/index.html`、`desktop-ui/css`、`desktop-ui/js` 和可选 `desktop-ui/data.json` 复制到 `dist/`，再由 Tauri 打包进二进制
 - Tauri 插件：dialog、fs、global-shortcut、shell、single-instance；Rust 依赖 `base64` 与 `image`
-- **版本号**：`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` 当前为 `1.7.3`；标题栏通过 `get_app_version` 读取 package info；About 弹窗文案也写为 `v1.7.3`
+- **版本号**：`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` 当前为 `1.7.4`；标题栏通过 `get_app_version` 读取 package info；About 弹窗文案也写为 `v1.7.4`
+
+**v1.7.4 更新日志**：
+- **系统托盘单击唤起**：托盘左键由双击改为单击，隐藏/最小化/后台状态下一键显示并聚焦前台；
+- **年度平均分弹窗全尺寸滚动修复**：修复小窗口下外层容器裁切导致无法翻到最底部的问题；
+- **AOTY 长乐评「收起」按钮防脱靶**：修复展开后按压卡片缩放导致底部「收起」点不到的问题并扩大点击热区；
+- **搜索回车直达详情**：搜索状态下按回车直接进入当前高亮选中的专辑详情界面；
+- **版本号升级**：全套版本号升级为 `v1.7.4`。
 
 **v1.7.3 更新日志**：
 - **文字乐评实时字词计数**：在「文字乐评」标题右侧新增胶囊计数，忽略空白与换行按完整 Unicode 字符计数；若含英文内容自动追加英文单词统计（`{count} 字 · {words} 单词`）；

@@ -5,7 +5,7 @@ mod cloud_sync;
 
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
-    tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, WebviewWindow,
 };
 use std::fs;
@@ -263,22 +263,20 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::DoubleClick {
+            // 左键单击托盘图标（松开时触发）：恢复最小化/隐藏/后台窗口并置前聚焦
+            if let TrayIconEvent::Click {
                 button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
                 ..
             } = event
             {
                 let app = tray.app_handle();
                 if let Some(win) = get_main_window(app) {
-                    let is_vis = win.is_visible().unwrap_or(false);
-                    let is_min = win.is_minimized().unwrap_or(false);
-                    if !is_vis || is_min {
-                        if is_min {
-                            let _ = win.unminimize();
-                        }
-                        let _ = win.show();
-                        let _ = win.set_focus();
+                    if win.is_minimized().unwrap_or(false) {
+                        let _ = win.unminimize();
                     }
+                    let _ = win.show();
+                    let _ = win.set_focus();
                 }
             }
         })

@@ -156,6 +156,17 @@ function highlightSearchResult(index) {
   }
 }
 
+// 打开当前高亮选中的搜索结果详情界面
+function openSelectedSearchResult() {
+  if (!searchQuery || searchResults.length === 0) return false;
+  const target = (searchIndex >= 0 && searchResults[searchIndex])
+    ? searchResults[searchIndex]
+    : searchResults[0];
+  if (!target || typeof openEditModal !== 'function') return false;
+  openEditModal(target.dataset.entryId, target.dataset.section, target.dataset.group);
+  return true;
+}
+
 function clearSearchHighlight() {
   document.querySelectorAll('.search-focus').forEach(el => el.classList.remove('search-focus'));
 }
